@@ -1,0 +1,46 @@
+services:
+  # ─── API Gateway ───────────────────────────────────
+  gateway:
+    build:
+      context: ./services/gateway
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - USERS_SERVICE_URL=http://users:3001
+      - ORDERS_SERVICE_URL=http://orders:3002
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ─── Users Service ─────────────────────────────────
+  users:
+    build:
+      context: ./services/users
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # ─── Orders Service ────────────────────────────────
+  orders:
+    build:
+      context: ./services/orders
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - USERS_SERVICE_URL=http://users:3001
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
